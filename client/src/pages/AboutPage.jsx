@@ -86,7 +86,7 @@ export const AboutPage = () => {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             <div className="space-y-1 p-6 rounded-xl bg-surface-warm">
               <p className="text-xs font-bold text-gold uppercase tracking-widest">Aggregate Transacted</p>
-              <p className="text-3xl font-extrabold text-primary">₹ 2,400+ Cr</p>
+              <p className="text-3xl font-extrabold text-primary">₹ 500+ Cr</p>
               <p className="text-[11px] text-charcoal-500">Across residential & commercial</p>
             </div>
             <div className="space-y-1 p-6 rounded-xl bg-surface-warm">
@@ -96,8 +96,8 @@ export const AboutPage = () => {
             </div>
             <div className="space-y-1 p-6 rounded-xl bg-surface-warm">
               <p className="text-xs font-bold text-gold uppercase tracking-widest">Advisory Heritage</p>
-              <p className="text-3xl font-extrabold text-primary">18+ Years</p>
-              <p className="text-[11px] text-charcoal-500">Operating in South Mumbai</p>
+              <p className="text-3xl font-extrabold text-primary">12+ Years</p>
+              <p className="text-[11px] text-charcoal-500">Operating in Bangalore</p>
             </div>
             <div className="space-y-1 p-6 rounded-xl bg-surface-warm">
               <p className="text-xs font-bold text-gold uppercase tracking-widest">Title Integrity</p>
@@ -146,9 +146,9 @@ export const AboutPage = () => {
               <div className="w-12 h-12 rounded-xl bg-gold-subtle text-gold flex items-center justify-center">
                 <FileCheck2 className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold text-primary">3. Institutional Rigor</h3>
+              <h3 className="text-xl font-bold text-primary">3. Project Management &amp; Construction</h3>
               <p className="text-sm text-charcoal-600 leading-relaxed">
-                Every transaction undergoes exhaustive audit: title history spanning 30+ years, RERA compliance, local zoning sanctions, municipal clearances, and tax optimization structures executed alongside our empanelled legal partners.
+                R3 Group delivers end-to-end project management consultancy and turnkey construction—overseeing planning, engineering, quality control, cost optimization, and timely execution from concept to handover.
               </p>
             </div>
           </div>

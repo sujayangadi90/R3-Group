@@ -264,7 +264,7 @@ export const HomePage = () => {
         <div className="max-w-7xl mx-auto px-6 lg:px-12">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
             <div className="p-4 rounded-xl bg-surface-warm">
-              <span className="block text-2xl md:text-3xl font-extrabold text-primary">₹ 2,400+ Cr</span>
+              <span className="block text-2xl md:text-3xl font-extrabold text-primary">₹ 500+ Cr</span>
               <span className="text-xs uppercase tracking-wider text-charcoal-500 font-semibold mt-1 block">
                 Aggregate Transacted
               </span>
@@ -276,7 +276,7 @@ export const HomePage = () => {
               </span>
             </div>
             <div className="p-4 rounded-xl bg-surface-warm">
-              <span className="block text-2xl md:text-3xl font-extrabold text-primary">18+ Years</span>
+              <span className="block text-2xl md:text-3xl font-extrabold text-primary">12+ Years</span>
               <span className="text-xs uppercase tracking-wider text-charcoal-500 font-semibold mt-1 block">
                 Advisory Heritage
               </span>
