@@ -16,6 +16,7 @@ import locationRoutes from './routes/locations.js';
 import leadSourceRoutes from './routes/leadSources.js';
 import sellRequestRoutes from './routes/sellRequests.js';
 import integrationRoutes from './routes/integrations.js';
+import metaWebhookRoutes from './routes/metaWebhooks.js';
 
 dotenv.config();
 
@@ -31,6 +32,17 @@ app.use(
     origin: '*',
     credentials: true,
   })
+);
+// Register webhooks before global express.json so rawBody is preserved for HMAC verification
+app.use(
+  '/webhooks',
+  express.json({
+    limit: '10mb',
+    verify: (req, _res, buf) => {
+      req.rawBody = buf;
+    },
+  }),
+  metaWebhookRoutes
 );
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
@@ -68,8 +80,12 @@ const clientDistPath = path.resolve(__dirname, '../../client/dist');
 if (fs.existsSync(clientDistPath)) {
   app.use(express.static(clientDistPath));
   app.get('*', (req, res) => {
-    // Only route non-API & non-upload paths to index.html
-    if (!req.path.startsWith('/api') && !req.path.startsWith('/uploads')) {
+    // Only route non-API, non-upload & non-webhook paths to index.html
+    if (
+      !req.path.startsWith('/api') &&
+      !req.path.startsWith('/uploads') &&
+      !req.path.startsWith('/webhooks')
+    ) {
       res.sendFile(path.join(clientDistPath, 'index.html'));
     }
   });
