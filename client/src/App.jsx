@@ -11,6 +11,7 @@ import { SellPage } from './pages/SellPage';
 import { ChannelPartnersPage } from './pages/ChannelPartnersPage';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
+import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
 import { AdminLogin } from './pages/admin/AdminLogin';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
 
@@ -94,6 +95,14 @@ export const App = () => {
           element={
             <PublicLayout>
               <ContactPage />
+            </PublicLayout>
+          }
+        />
+        <Route
+          path="/privacy-policy"
+          element={
+            <PublicLayout>
+              <PrivacyPolicyPage />
             </PublicLayout>
           }
         />

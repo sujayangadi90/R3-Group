@@ -125,7 +125,7 @@ export const Footer = () => {
         <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-gray-400">
           <p>© {new Date().getFullYear()} R3 Group Real Estate Advisory. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-6">
-            <Link to="/about" className="hover:text-white transition-colors">
+            <Link to="/privacy-policy" className="hover:text-white transition-colors">
               Privacy Policy
             </Link>
             <Link to="/about" className="hover:text-white transition-colors">
