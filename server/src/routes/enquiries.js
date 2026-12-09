@@ -235,6 +235,394 @@ router.get('/', verifyAdmin, async (req, res) => {
   }
 });
 
+// Helper to compute current & previous date ranges for analytics
+function getAnalyticsDateRange(range = 'thisMonth', startDate, endDate) {
+  const now = new Date();
+  let currentStart;
+  let currentEnd;
+  let prevStart;
+  let prevEnd;
+  let comparisonLabel = 'from last month';
+
+  if (range === 'today') {
+    currentStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+    currentEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+    prevStart = new Date(currentStart);
+    prevStart.setDate(prevStart.getDate() - 1);
+    prevEnd = new Date(currentStart.getTime() - 1);
+    comparisonLabel = 'from yesterday';
+  } else if (range === 'thisWeek') {
+    const day = now.getDay();
+    const diffToMonday = day === 0 ? 6 : day - 1;
+    currentStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffToMonday, 0, 0, 0, 0);
+    currentEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+    prevStart = new Date(currentStart);
+    prevStart.setDate(prevStart.getDate() - 7);
+    prevEnd = new Date(currentStart.getTime() - 1);
+    comparisonLabel = 'from last week';
+  } else if (range === 'last30Days') {
+    currentStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29, 0, 0, 0, 0);
+    currentEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+    prevStart = new Date(currentStart);
+    prevStart.setDate(prevStart.getDate() - 30);
+    prevEnd = new Date(currentStart.getTime() - 1);
+    comparisonLabel = 'from previous 30 days';
+  } else if (range === 'custom' && (startDate || endDate)) {
+    const parsedStart = startDate ? new Date(startDate) : new Date(now.getFullYear(), now.getMonth(), 1);
+    const parsedEnd = endDate ? new Date(endDate) : now;
+    currentStart = new Date(parsedStart.getFullYear(), parsedStart.getMonth(), parsedStart.getDate(), 0, 0, 0, 0);
+    currentEnd = new Date(parsedEnd.getFullYear(), parsedEnd.getMonth(), parsedEnd.getDate(), 23, 59, 59, 999);
+    if (currentEnd < currentStart) {
+      currentEnd = new Date(currentStart.getTime() + 86399999);
+    }
+    const spanMs = Math.max(86400000, currentEnd.getTime() - currentStart.getTime() + 1);
+    prevEnd = new Date(currentStart.getTime() - 1);
+    prevStart = new Date(prevEnd.getTime() - spanMs + 1);
+    comparisonLabel = 'from previous period';
+  } else {
+    // Default: thisMonth
+    currentStart = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
+    currentEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+    prevStart = new Date(now.getFullYear(), now.getMonth() - 1, 1, 0, 0, 0, 0);
+    prevEnd = new Date(currentStart.getTime() - 1);
+    comparisonLabel = 'from last month';
+  }
+
+  return { currentStart, currentEnd, prevStart, prevEnd, comparisonLabel };
+}
+
+// GET /api/enquiries/analytics - Aggregated Enquiries & Mandates Analytics (Admin Only)
+router.get('/analytics', verifyAdmin, async (req, res) => {
+  try {
+    const { range = 'thisMonth', source = 'all', startDate, endDate } = req.query;
+    const { currentStart, currentEnd, prevStart, prevEnd, comparisonLabel } = getAnalyticsDateRange(
+      range,
+      startDate,
+      endDate
+    );
+
+    const hasSourceFilter = Boolean(source && source !== 'all' && source !== 'All Sources');
+    const currentMatch = { createdAt: { $gte: currentStart, $lte: currentEnd } };
+    const prevMatch = { createdAt: { $gte: prevStart, $lte: prevEnd } };
+
+    if (hasSourceFilter) {
+      currentMatch.effectiveSource = source;
+      prevMatch.effectiveSource = source;
+    }
+
+    const [aggResult, distinctSources, salesReps] = await Promise.all([
+      Enquiry.aggregate([
+        { $match: { createdAt: { $gte: prevStart, $lte: currentEnd } } },
+        {
+          $addFields: {
+            effectiveSource: {
+              $cond: [
+                {
+                  $and: [
+                    { $ne: ['$leadSource', null] },
+                    { $ne: [{ $trim: { input: { $ifNull: ['$leadSource', ''] } } }, ''] },
+                  ],
+                },
+                { $trim: { input: '$leadSource' } },
+                'Direct Website',
+              ],
+            },
+            normalizedStatus: {
+              $cond: [
+                { $eq: ['$status', 'In Discussion'] },
+                'Discussion',
+                { $ifNull: ['$status', 'New'] },
+              ],
+            },
+            effectiveProperty: {
+              $cond: [
+                {
+                  $and: [
+                    { $ne: ['$propertyTitle', null] },
+                    { $ne: [{ $trim: { input: { $ifNull: ['$propertyTitle', ''] } } }, ''] },
+                  ],
+                },
+                { $trim: { input: '$propertyTitle' } },
+                'General / Unspecified',
+              ],
+            },
+            isUnassigned: {
+              $and: [
+                { $eq: ['$assignedTo', null] },
+                { $in: [{ $trim: { input: { $ifNull: ['$assignedToName', ''] } } }, ['', 'Unassigned']] },
+              ],
+            },
+            effectiveRepName: {
+              $cond: [
+                {
+                  $and: [
+                    { $eq: ['$assignedTo', null] },
+                    { $in: [{ $trim: { input: { $ifNull: ['$assignedToName', ''] } } }, ['', 'Unassigned']] },
+                  ],
+                },
+                'Unassigned',
+                {
+                  $cond: [
+                    { $ne: [{ $trim: { input: { $ifNull: ['$assignedToName', ''] } } }, ''] },
+                    { $trim: { input: '$assignedToName' } },
+                    'Assigned Rep',
+                  ],
+                },
+              ],
+            },
+          },
+        },
+        {
+          $facet: {
+            prevPeriod: [{ $match: prevMatch }, { $count: 'count' }],
+            kpis: [
+              { $match: currentMatch },
+              {
+                $group: {
+                  _id: null,
+                  totalLeads: { $sum: 1 },
+                  needFollowUp: {
+                    $sum: {
+                      $cond: [{ $or: [{ $eq: ['$normalizedStatus', 'New'] }, '$isUnassigned'] }, 1, 0],
+                    },
+                  },
+                  activeDeals: {
+                    $sum: {
+                      $cond: [
+                        { $in: ['$normalizedStatus', ['Contacted', 'Discussion', 'Site Visit', 'Negotiation']] },
+                        1,
+                        0,
+                      ],
+                    },
+                  },
+                  closedDeals: {
+                    $sum: { $cond: [{ $eq: ['$normalizedStatus', 'Closed'] }, 1, 0] },
+                  },
+                  lostDeals: {
+                    $sum: { $cond: [{ $eq: ['$normalizedStatus', 'Lost'] }, 1, 0] },
+                  },
+                },
+              },
+            ],
+            stageBreakdown: [
+              { $match: currentMatch },
+              { $group: { _id: '$normalizedStatus', count: { $sum: 1 } } },
+            ],
+            topProperties: [
+              { $match: currentMatch },
+              { $group: { _id: '$effectiveProperty', count: { $sum: 1 } } },
+              { $sort: { count: -1, _id: 1 } },
+            ],
+            leadsBySource: [
+              { $match: currentMatch },
+              { $group: { _id: '$effectiveSource', count: { $sum: 1 } } },
+              { $sort: { count: -1, _id: 1 } },
+            ],
+            teamWorkload: [
+              { $match: currentMatch },
+              {
+                $group: {
+                  _id: {
+                    repId: '$assignedTo',
+                    repName: '$effectiveRepName',
+                    isUnassigned: '$isUnassigned',
+                  },
+                  assignedLeads: { $sum: 1 },
+                  untouchedNew: {
+                    $sum: { $cond: [{ $eq: ['$normalizedStatus', 'New'] }, 1, 0] },
+                  },
+                  unassignedCount: {
+                    $sum: { $cond: ['$isUnassigned', 1, 0] },
+                  },
+                  newCount: {
+                    $sum: { $cond: [{ $eq: ['$normalizedStatus', 'New'] }, 1, 0] },
+                  },
+                  contactedCount: {
+                    $sum: { $cond: [{ $eq: ['$normalizedStatus', 'Contacted'] }, 1, 0] },
+                  },
+                  discussionCount: {
+                    $sum: { $cond: [{ $eq: ['$normalizedStatus', 'Discussion'] }, 1, 0] },
+                  },
+                  siteVisitCount: {
+                    $sum: { $cond: [{ $eq: ['$normalizedStatus', 'Site Visit'] }, 1, 0] },
+                  },
+                  negotiationCount: {
+                    $sum: { $cond: [{ $eq: ['$normalizedStatus', 'Negotiation'] }, 1, 0] },
+                  },
+                  closedCount: {
+                    $sum: { $cond: [{ $eq: ['$normalizedStatus', 'Closed'] }, 1, 0] },
+                  },
+                  lostCount: {
+                    $sum: { $cond: [{ $eq: ['$normalizedStatus', 'Lost'] }, 1, 0] },
+                  },
+                },
+              },
+              { $sort: { '_id.isUnassigned': 1, assignedLeads: -1, '_id.repName': 1 } },
+            ],
+          },
+        },
+      ]),
+      Enquiry.distinct('leadSource'),
+      User.find({ role: 'Sales Rep', status: 'Active' }).select('_id name'),
+    ]);
+
+    const facets = aggResult[0] || {};
+    const rawKpis = facets.kpis?.[0] || {
+      totalLeads: 0,
+      needFollowUp: 0,
+      activeDeals: 0,
+      closedDeals: 0,
+      lostDeals: 0,
+    };
+
+    const totalLeads = rawKpis.totalLeads || 0;
+    const prevTotalLeads = facets.prevPeriod?.[0]?.count || 0;
+
+    let changePercent = null;
+    if (prevTotalLeads > 0) {
+      changePercent = Math.round(((totalLeads - prevTotalLeads) / prevTotalLeads) * 100);
+    } else if (totalLeads > 0) {
+      changePercent = 100;
+    } else {
+      changePercent = 0;
+    }
+
+    // Fixed order for the 7 stages
+    const ORDERED_STAGES = [
+      'New',
+      'Contacted',
+      'Discussion',
+      'Site Visit',
+      'Negotiation',
+      'Closed',
+      'Lost',
+    ];
+    const stageMap = new Map((facets.stageBreakdown || []).map((s) => [s._id, s.count]));
+    const stageBreakdown = ORDERED_STAGES.map((stage) => {
+      const count = stageMap.get(stage) || 0;
+      const percentage = totalLeads > 0 ? Math.round((count / totalLeads) * 100) : 0;
+      return { stage, count, percentage };
+    });
+
+    // Bottleneck callout across active stages
+    const ACTIVE_STAGES = ['New', 'Contacted', 'Discussion', 'Site Visit', 'Negotiation'];
+    const NEXT_STAGE_MAP = {
+      New: 'initial outreach',
+      Contacted: 'booking site visits',
+      Discussion: 'scheduling site visits',
+      'Site Visit': 'negotiation',
+      Negotiation: 'closing',
+    };
+    let bottleneck = null;
+    const activeStageItems = stageBreakdown.filter((s) => ACTIVE_STAGES.includes(s.stage) && s.count > 0);
+    if (activeStageItems.length > 0 && totalLeads > 0) {
+      const top = activeStageItems.reduce((a, b) => (b.count > a.count ? b : a), activeStageItems[0]);
+      bottleneck = {
+        stage: top.stage,
+        count: top.count,
+        percentage: top.percentage,
+        nextAction: NEXT_STAGE_MAP[top.stage] || 'the next stage',
+      };
+    }
+
+    // Top 4 properties + "Other Properties"
+    const allProperties = facets.topProperties || [];
+    const topFour = allProperties.slice(0, 4).map((p, idx) => ({
+      rank: idx + 1,
+      name: p._id,
+      count: p.count,
+      percentage: totalLeads > 0 ? Math.round((p.count / totalLeads) * 100) : 0,
+    }));
+    if (allProperties.length > 4) {
+      const otherCount = allProperties.slice(4).reduce((sum, p) => sum + p.count, 0);
+      topFour.push({
+        rank: 5,
+        name: 'Other Properties',
+        count: otherCount,
+        percentage: totalLeads > 0 ? Math.round((otherCount / totalLeads) * 100) : 0,
+        isOther: true,
+      });
+    }
+
+    // Leads by source
+    const leadsBySource = (facets.leadsBySource || []).map((s) => ({
+      source: s._id,
+      count: s.count,
+      percentage: totalLeads > 0 ? Math.round((s.count / totalLeads) * 100) : 0,
+    }));
+
+    // Team workload
+    const salesRepIds = new Set(salesReps.map((r) => String(r._id)));
+    const salesRepNames = new Set(salesReps.map((r) => r.name.trim().toLowerCase()));
+
+    const teamWorkload = (facets.teamWorkload || []).map((row) => {
+      const repId = row._id.repId ? String(row._id.repId) : null;
+      const repName = row._id.repName || 'Unassigned';
+      const isUnassigned = Boolean(row._id.isUnassigned);
+      const isTopRep =
+        !isUnassigned &&
+        ((repId && salesRepIds.has(repId)) || salesRepNames.has(repName.trim().toLowerCase()));
+
+      const stages = [
+        { label: 'New', count: row.newCount || 0 },
+        { label: 'Contacted', count: row.contactedCount || 0 },
+        { label: 'Discussion', count: row.discussionCount || 0 },
+        { label: 'Site Visit', count: row.siteVisitCount || 0 },
+        { label: 'Negotiation', count: row.negotiationCount || 0 },
+        { label: 'Closed', count: row.closedCount || 0 },
+        { label: 'Lost', count: row.lostCount || 0 },
+      ].filter((st) => st.count > 0);
+
+      return {
+        repId,
+        repName,
+        isUnassigned,
+        isTopRep,
+        assignedLeads: row.assignedLeads || 0,
+        untouchedNew: row.untouchedNew || 0,
+        stages,
+      };
+    });
+
+    // Available sources for dropdown
+    const normalizedSources = Array.from(
+      new Set(
+        (distinctSources || []).map((s) => (s && s.trim() ? s.trim() : 'Direct Website'))
+      )
+    ).sort((a, b) => a.localeCompare(b));
+
+    res.json({
+      success: true,
+      data: {
+        filters: {
+          range,
+          source,
+          startDate: currentStart.toISOString(),
+          endDate: currentEnd.toISOString(),
+        },
+        availableSources: normalizedSources,
+        kpis: {
+          totalLeads,
+          prevTotalLeads,
+          changePercent,
+          comparisonLabel,
+          needFollowUp: rawKpis.needFollowUp || 0,
+          activeDeals: rawKpis.activeDeals || 0,
+          closedDeals: rawKpis.closedDeals || 0,
+          lostDeals: rawKpis.lostDeals || 0,
+        },
+        stageBreakdown,
+        bottleneck,
+        topProperties: topFour,
+        leadsBySource,
+        teamWorkload,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
 // GET /api/enquiries/:id - Single enquiry (Admin Only)
 router.get('/:id', verifyAdmin, async (req, res) => {
   try {

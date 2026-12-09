@@ -158,6 +158,19 @@ export const api = {
     return res.json();
   },
 
+  async getEnquiriesAnalytics(params = {}) {
+    const query = new URLSearchParams();
+    Object.entries(params).forEach(([key, val]) => {
+      if (val !== undefined && val !== null && val !== '') {
+        query.append(key, val);
+      }
+    });
+    const res = await fetch(`${API_BASE}/enquiries/analytics?${query.toString()}`, {
+      headers: getHeaders(true),
+    });
+    return res.json();
+  },
+
   async updateEnquiry(id, data) {
     const res = await fetch(`${API_BASE}/enquiries/${id}`, {
       method: 'PATCH',

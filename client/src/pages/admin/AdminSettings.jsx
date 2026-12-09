@@ -41,12 +41,13 @@ export const AdminSettings = () => {
 
   // Form State
   const ALL_MODULES = [
-    { id: 'enquiries', label: '1. Enquiries Desk' },
-    { id: 'sellRequests', label: '2. Sell Property Req' },
-    { id: 'siteVisits', label: '3. Site Visits' },
-    { id: 'followUps', label: '4. Scheduled Followups' },
-    { id: 'properties', label: '5. Properties Management' },
-    { id: 'settings', label: '6. Settings & Users' },
+    { id: 'dashboard', label: '1. Dashboard' },
+    { id: 'enquiries', label: '2. Enquiries Desk' },
+    { id: 'sellRequests', label: '3. Sell Property Req' },
+    { id: 'siteVisits', label: '4. Site Visits' },
+    { id: 'followUps', label: '5. Scheduled Followups' },
+    { id: 'properties', label: '6. Properties Management' },
+    { id: 'settings', label: '7. Settings & Users' },
   ];
 
   const initialForm = {

@@ -19,9 +19,11 @@ import {
   FileText,
   Calendar,
   CalendarClock,
+  LayoutDashboard,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
+import { AdminAnalyticsDashboard } from './AdminAnalyticsDashboard';
 import { AdminEnquiries } from './AdminEnquiries';
 import { AdminSellRequests } from './AdminSellRequests';
 import { AdminSiteVisits } from './AdminSiteVisits';
@@ -33,7 +35,7 @@ export const AdminDashboard = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  const [activeTab, setActiveTab] = useState('enquiries'); // 'enquiries' | 'sellRequests' | 'siteVisits' | 'scheduledFollowUps' | 'properties' | 'settings'
+  const [activeTab, setActiveTab] = useState('dashboard'); // 'dashboard' | 'enquiries' | 'sellRequests' | 'siteVisits' | 'scheduledFollowUps' | 'properties' | 'settings'
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [stats, setStats] = useState({
     totalProperties: 0,
@@ -62,11 +64,14 @@ export const AdminDashboard = () => {
   const hasAccess = (moduleId) => {
     if (!user || user.isPrimaryAdmin || user.role === 'Super Admin') return true;
     if (!Array.isArray(user.permissions) || user.permissions.length === 0) return true;
+    if (moduleId === 'dashboard' && !user.permissions.includes('dashboard')) {
+      return user.permissions.includes('enquiries');
+    }
     return user.permissions.includes(moduleId);
   };
 
   useEffect(() => {
-    const allModules = ['enquiries', 'sellRequests', 'siteVisits', 'followUps', 'properties', 'settings'];
+    const allModules = ['dashboard', 'enquiries', 'sellRequests', 'siteVisits', 'followUps', 'properties', 'settings'];
     if (!hasAccess(activeTab)) {
       const firstAllowed = allModules.find((m) => hasAccess(m));
       if (firstAllowed) setActiveTab(firstAllowed);
@@ -130,10 +135,16 @@ export const AdminDashboard = () => {
             <div>
               <span className="font-bold text-xs text-white block leading-tight">Admin Terminal</span>
               <span className="text-[10px] text-gold font-semibold block leading-tight">
-                {activeTab === 'enquiries'
+                {activeTab === 'dashboard'
+                  ? 'Dashboard'
+                  : activeTab === 'enquiries'
                   ? 'Enquiries Desk'
                   : activeTab === 'sellRequests'
                   ? 'Sell Property Req'
+                  : activeTab === 'siteVisits'
+                  ? 'Site Visits'
+                  : activeTab === 'scheduledFollowUps'
+                  ? 'Scheduled Followups'
                   : activeTab === 'properties'
                   ? 'Properties'
                   : 'Settings'}
@@ -200,7 +211,37 @@ export const AdminDashboard = () => {
 
               {/* Vertical Menu Links */}
               <nav className="space-y-1.5">
-                {/* 1. Enquiries Desk */}
+                {/* 1. Dashboard */}
+                {hasAccess('dashboard') && (
+                <button
+                  onClick={() => {
+                    setActiveTab('dashboard');
+                    setMobileSidebarOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-xs font-bold transition-all text-left cursor-pointer ${
+                    activeTab === 'dashboard'
+                      ? 'bg-gold text-white shadow-md'
+                      : 'text-gray-300 hover:bg-white/5 hover:text-white'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <LayoutDashboard className={`w-4 h-4 ${activeTab === 'dashboard' ? 'text-white' : 'text-gold'}`} />
+                    <span>1. Dashboard</span>
+                  </div>
+
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      activeTab === 'dashboard'
+                        ? 'bg-white text-gold'
+                        : 'bg-white/10 text-gray-300'
+                    }`}
+                  >
+                    Analytics
+                  </span>
+                </button>
+                )}
+
+                {/* 2. Enquiries Desk */}
                 {hasAccess('enquiries') && (
                 <button
                   onClick={() => {
@@ -215,7 +256,7 @@ export const AdminDashboard = () => {
                 >
                   <div className="flex items-center gap-3">
                     <Inbox className={`w-4 h-4 ${activeTab === 'enquiries' ? 'text-white' : 'text-gold'}`} />
-                    <span>1. Enquiries Desk</span>
+                    <span>2. Enquiries Desk</span>
                   </div>
 
                   {stats.newEnquiries > 0 ? (
@@ -251,7 +292,7 @@ export const AdminDashboard = () => {
                 >
                   <div className="flex items-center gap-3">
                     <FileText className={`w-4 h-4 ${activeTab === 'sellRequests' ? 'text-white' : 'text-gold'}`} />
-                    <span>2. Sell Property Req</span>
+                    <span>3. Sell Property Req</span>
                   </div>
 
                   <span
@@ -281,7 +322,7 @@ export const AdminDashboard = () => {
                 >
                   <div className="flex items-center gap-3">
                     <Calendar className={`w-4 h-4 ${activeTab === 'siteVisits' ? 'text-white' : 'text-gold'}`} />
-                    <span>3. Site Visits</span>
+                    <span>4. Site Visits</span>
                   </div>
 
                   <span
@@ -311,7 +352,7 @@ export const AdminDashboard = () => {
                 >
                   <div className="flex items-center gap-3">
                     <CalendarClock className={`w-4 h-4 ${activeTab === 'scheduledFollowUps' ? 'text-white' : 'text-gold'}`} />
-                    <span>4. Scheduled Followups</span>
+                    <span>5. Scheduled Followups</span>
                   </div>
 
                   <span
@@ -341,7 +382,7 @@ export const AdminDashboard = () => {
                 >
                   <div className="flex items-center gap-3">
                     <Building2 className={`w-4 h-4 ${activeTab === 'properties' ? 'text-white' : 'text-gold'}`} />
-                    <span>5. Properties Management</span>
+                    <span>6. Properties Management</span>
                   </div>
 
                   <span
@@ -371,7 +412,7 @@ export const AdminDashboard = () => {
                 >
                   <div className="flex items-center gap-3">
                     <Settings className={`w-4 h-4 ${activeTab === 'settings' ? 'text-white' : 'text-gold'}`} />
-                    <span>6. Settings & Users</span>
+                    <span>7. Settings & Users</span>
                   </div>
 
                   <span
@@ -462,7 +503,8 @@ export const AdminDashboard = () => {
       {/* MAIN CONTENT AREA */}
       {/* ========================================================= */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Desktop Top Header Bar */}
+        {/* Desktop Top Header Bar (hidden on Dashboard since it has its own header & filters) */}
+        {activeTab !== 'dashboard' && (
         <header className="hidden lg:flex bg-white border-b border-[#ECE7E1] px-8 py-4 items-center justify-between sticky top-0 z-20">
           <div>
             <span className="text-[11px] font-bold text-gold uppercase tracking-widest block">
@@ -470,16 +512,16 @@ export const AdminDashboard = () => {
             </span>
             <h1 className="text-xl font-extrabold text-primary tracking-tight">
               {activeTab === 'enquiries'
-                ? '1. Enquiries & Mandates Desk'
+                ? '2. Enquiries & Mandates Desk'
                 : activeTab === 'sellRequests'
-                ? '2. Sell Property Requests'
+                ? '3. Sell Property Requests'
                 : activeTab === 'siteVisits'
-                ? '3. Scheduled Site Inspections'
+                ? '4. Scheduled Site Inspections'
                 : activeTab === 'scheduledFollowUps'
-                ? '4. Scheduled Client Follow-ups'
+                ? '5. Scheduled Client Follow-ups'
                 : activeTab === 'properties'
-                ? '5. Properties Portfolio Management'
-                : '6. Settings & Administrator User Management'}
+                ? '6. Properties Portfolio Management'
+                : '7. Settings & Administrator User Management'}
             </h1>
           </div>
 
@@ -500,12 +542,15 @@ export const AdminDashboard = () => {
             </span>
           </div>
         </header>
+        )}
 
         {/* Content Body */}
         <main className="p-4 sm:p-6 lg:p-8 space-y-6 flex-1">
           {/* Active Module */}
           <div>
-            {activeTab === 'enquiries' ? (
+            {activeTab === 'dashboard' ? (
+              <AdminAnalyticsDashboard onNavigateToDesk={() => setActiveTab('enquiries')} />
+            ) : activeTab === 'enquiries' ? (
               <AdminEnquiries />
             ) : activeTab === 'sellRequests' ? (
               <AdminSellRequests />

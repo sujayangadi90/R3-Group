@@ -41,7 +41,7 @@ const userSchema = new mongoose.Schema(
     },
     permissions: {
       type: [String],
-      default: ['enquiries', 'sellRequests', 'siteVisits', 'followUps', 'properties', 'settings'],
+      default: ['dashboard', 'enquiries', 'sellRequests', 'siteVisits', 'followUps', 'properties', 'settings'],
     },
     assignedProperties: [
       {
