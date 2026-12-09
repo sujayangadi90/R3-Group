@@ -35,7 +35,7 @@ export const AdminDashboard = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  const [activeTab, setActiveTab] = useState('dashboard'); // 'dashboard' | 'enquiries' | 'sellRequests' | 'siteVisits' | 'scheduledFollowUps' | 'properties' | 'settings'
+  const [activeTab, setActiveTab] = useState('enquiries'); // 'dashboard' | 'enquiries' | 'sellRequests' | 'siteVisits' | 'scheduledFollowUps' | 'properties' | 'settings'
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [stats, setStats] = useState({
     totalProperties: 0,
