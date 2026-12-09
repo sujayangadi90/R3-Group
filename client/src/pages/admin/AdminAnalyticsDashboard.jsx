@@ -67,6 +67,12 @@ function formatCurrentMonthLabel() {
   return now.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 }
 
+function formatLastMonthLabel() {
+  const now = new Date();
+  const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  return lastMonth.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+}
+
 const SourcePieChart = ({ data }) => {
   const [hoveredIndex, setHoveredIndex] = useState(null);
   const total = data.reduce((sum, item) => sum + item.count, 0);
@@ -301,6 +307,7 @@ export const AdminAnalyticsDashboard = ({ onNavigateToDesk }) => {
               <option value="today">Today</option>
               <option value="thisWeek">This Week</option>
               <option value="thisMonth">This Month ({formatCurrentMonthLabel()})</option>
+              <option value="lastMonth">Last Month ({formatLastMonthLabel()})</option>
               <option value="last30Days">Last 30 Days</option>
               <option value="custom">Custom Range</option>
             </select>

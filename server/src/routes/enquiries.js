@@ -260,6 +260,12 @@ function getAnalyticsDateRange(range = 'thisMonth', startDate, endDate) {
     prevStart.setDate(prevStart.getDate() - 7);
     prevEnd = new Date(currentStart.getTime() - 1);
     comparisonLabel = 'from last week';
+  } else if (range === 'lastMonth') {
+    currentStart = new Date(now.getFullYear(), now.getMonth() - 1, 1, 0, 0, 0, 0);
+    currentEnd = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999);
+    prevStart = new Date(now.getFullYear(), now.getMonth() - 2, 1, 0, 0, 0, 0);
+    prevEnd = new Date(currentStart.getTime() - 1);
+    comparisonLabel = 'from previous month';
   } else if (range === 'last30Days') {
     currentStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29, 0, 0, 0, 0);
     currentEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
