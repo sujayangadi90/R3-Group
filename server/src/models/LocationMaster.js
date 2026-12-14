@@ -45,7 +45,4 @@ const locationMasterSchema = new mongoose.Schema(
   }
 );
 
-// Pre-save or indexing
-locationMasterSchema.index({ name: 1 });
-
 export default mongoose.model('LocationMaster', locationMasterSchema);

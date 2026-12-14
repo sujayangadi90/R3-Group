@@ -27,6 +27,4 @@ const leadSourceMasterSchema = new mongoose.Schema(
   }
 );
 
-leadSourceMasterSchema.index({ name: 1 });
-
 export default mongoose.model('LeadSourceMaster', leadSourceMasterSchema);
