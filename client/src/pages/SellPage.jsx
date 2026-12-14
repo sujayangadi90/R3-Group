@@ -266,7 +266,7 @@ export const SellPage = () => {
                     <input
                       type="text"
                       required
-                      placeholder="e.g. Worli Sea Face, Mumbai"
+                      placeholder="e.g. Sadashivanagar, Bangalore"
                       value={formData.location}
                       onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-gold"

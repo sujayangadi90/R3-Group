@@ -416,7 +416,7 @@ export const LocationMasterSettings = () => {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Mumbai, Alibaug, Goa"
+                  placeholder="e.g. Bangalore, Hyderabad, Chennai, Goa"
                   value={cityFormData.name}
                   onChange={(e) => setCityFormData({ ...cityFormData, name: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-xs focus:outline-none focus:border-primary focus:ring-1 focus:ring-gold"
@@ -429,7 +429,7 @@ export const LocationMasterSettings = () => {
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Maharashtra, Goa"
+                  placeholder="e.g. Karnataka, Telangana, Tamil Nadu, Goa"
                   value={cityFormData.state}
                   onChange={(e) => setCityFormData({ ...cityFormData, state: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-xs focus:outline-none focus:border-primary focus:ring-1 focus:ring-gold"

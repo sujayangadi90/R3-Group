@@ -98,7 +98,7 @@ export const HomePage = () => {
       type: 'Apartment',
       image:
         'https://lh3.googleusercontent.com/aida-public/AB6AXuB0QMWhxAlvDLvHIWVtpFnIGLGkFkt4mwqZ8jzawQftrl2VeT60y4HAVDouH6LbTfzdyJ6d892Mj_d4_9uuQOWrsW9FvZkrVuZmaAH5ohhNMsdLZkiSPUmHJaJQdfu3hxKZB8HrQ0c9WzS4DA_1MbhkO7W2D_aa1hwxjD_L2YnypgJ--7O6gB1r8kBHwMcdj_QzWw5YCoRed2KnyNCVteQ59uvf4PCD-Fm_QfP8ZQ',
-      tagline: 'High-rise sea view residences in South & Central Mumbai',
+      tagline: 'High-rise sea view residences in South India',
     },
     {
       title: 'Exclusive Villas',
@@ -153,7 +153,7 @@ export const HomePage = () => {
           </h1>
 
           <p className="mt-5 text-base md:text-xl text-gray-200 max-w-2xl font-normal leading-relaxed drop-shadow">
-            Unrivaled private advisory, discreet acquisitions, and trophy estates across South Mumbai, coastal enclaves, and premier financial corridors.
+            Unrivaled private advisory, discreet acquisitions, and trophy estates across South India, coastal enclaves, and premier financial corridors.
           </p>
 
           {/* Search Filter Box: City, Locality, Property Type */}

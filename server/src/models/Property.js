@@ -38,11 +38,11 @@ const propertySchema = new mongoose.Schema(
     },
     location: {
       type: String,
-      required: true, // e.g. "Worli Sea Face"
+      required: true, // e.g. "Sadashivanagar"
     },
     city: {
       type: String,
-      default: 'Mumbai',
+      default: 'Bangalore',
     },
     address: {
       type: String,
